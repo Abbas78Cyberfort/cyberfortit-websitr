@@ -918,4 +918,282 @@ swipe(g);swipe(lb);
 function sweep(){document.querySelectorAll('[id*="netlify-badge"],[class*="netlify-badge"],iframe[src*="netlify"],a[href*="netlify.com/?utm"]').forEach(function(n){n.remove()})}
 try{new MutationObserver(function(m){m.forEach(function(r){r.addedNodes.forEach(kill)});sweep()}).observe(document.documentElement,{childList:true,subtree:true})}catch(e){}
 sweep();})();
+</script><script>
+(function () {
+  const chatBtn = document.getElementById('chat-btn');
+  const chatPanel = document.getElementById('chat-panel');
+  const chatBody = document.getElementById('chat-body');
+  const chatInput = document.getElementById('chat-input');
+  const chatSend = document.getElementById('chat-send');
+
+  if (!chatBtn || !chatPanel || !chatBody || !chatInput || !chatSend) return;
+
+  const uiText = {
+    sv: {
+      welcome: 'Hej! Jag har läst igenom hela sidan och kan svara på frågor om Cyberfort IT:s tjänster, täckningsområde, standarder, team, referenser och kontaktuppgifter.',
+      quickReplies: ['Tjänster', 'Täckningsområde', 'Standarder & säkerhet', 'Referenser & kontakt'],
+      noMatch: 'Jag hittade inget exakt svar på det i innehållet på sidan. Prova att fråga om tjänster, täckningsområde (Uppsala, Stockholm, distans), standarder, teamet, referenser eller kontaktuppgifter.'
+    },
+    en: {
+      welcome: 'Hi! I have read through the page content and can answer questions about Cyberfort IT’s services, coverage area, standards, team, references, and contact details.',
+      quickReplies: ['Services', 'Coverage area', 'Standards & security', 'References & contact'],
+      noMatch: 'I couldn’t find an exact match for that on the page. Try asking about services, coverage (Uppsala, Stockholm, remote), standards, the team, references, or contact details.'
+    }
+  };
+
+  let siteIndex = [];
+  let initialized = false;
+
+  function detectLang() {
+    const activeBtn = document.querySelector('.lang-btn.active');
+    const raw = (activeBtn?.dataset?.lang || activeBtn?.getAttribute('lang') || document.documentElement.lang || 'sv').toLowerCase();
+    return raw.startsWith('en') ? 'en' : 'sv';
+  }
+
+  function cleanText(str) {
+    return (str || '').replace(/\s+/g, ' ').trim();
+  }
+
+  function buildSiteIndex() {
+    const entries = [];
+    const seen = new Set();
+
+    function addEntry(source, text) {
+      const cleaned = cleanText(text);
+      if (!cleaned || cleaned.length < 15) return;
+      const key = `${source}::${cleaned.toLowerCase()}`;
+      if (seen.has(key)) return;
+      seen.add(key);
+      entries.push({
+        source,
+        text: cleaned,
+        lower: cleaned.toLowerCase()
+      });
+    }
+
+    // 1. Scan visible sections & headings/paragraphs/cards
+    const sections = document.querySelectorAll('main section, section, header, footer');
+    const targets = sections.length ? sections : [document.body];
+
+    targets.forEach((sec) => {
+      const secId = sec.id ? `#${sec.id}` : (sec.tagName.toLowerCase());
+      const heading = cleanText(sec.querySelector('h1, h2, h3')?.textContent || secId);
+
+      // Index blocks like cards, items, paragraphs, list items
+      const blocks = sec.querySelectorAll('article, .card, .service-card, .review-card, li, p, h1, h2, h3');
+      if (blocks.length) {
+        blocks.forEach((el) => {
+          if (el.closest('#chat-panel, #chat-btn, .chat-widget, [id*="chat"]')) return;
+          const txt = cleanText(el.innerText || el.textContent);
+          if (txt.length >= 20 && txt.length <= 900) {
+            addEntry(heading, txt);
+          }
+        });
+      } else {
+        const fullTxt = cleanText(sec.innerText || sec.textContent);
+        if (fullTxt) {
+          addEntry(heading, fullTxt.slice(0, 1200));
+        }
+      }
+    });
+
+    // 2. Also scan global translations object if defined on the page
+    if (typeof window.translations === 'object' && window.translations !== null) {
+      ['sv', 'en'].forEach((langKey) => {
+        const dict = window.translations[langKey];
+        if (dict && typeof dict === 'object') {
+          Object.entries(dict).forEach(([k, v]) => {
+            if (typeof v === 'string' && v.trim().length >= 15) {
+              addEntry(`Page (${langKey.toUpperCase()}) · ${k}`, v);
+            }
+          });
+        }
+      });
+    }
+
+    siteIndex = entries;
+  }
+
+  function tokenize(query) {
+    return query
+      .toLowerCase()
+      .replace(/[^\p{L}\p{N}\s@.+_-]+/gu, ' ')
+      .split(/\s+/)
+      .filter((w) => w.length >= 2);
+  }
+
+  function searchSite(query, lang) {
+    if (!siteIndex.length) buildSiteIndex();
+
+    const qLower = query.toLowerCase().trim();
+    const words = tokenize(query);
+
+    // Friendly intent aliases for common queries in SV & EN
+    const aliases = [
+      { keys: ['tjänst', 'service', 'erbjud', 'offer', 'support', 'it', 'webb', 'web', 'säkerhet', 'security'], boost: ['tjänst', 'service', 'support', 'security', 'säkerhet', 'web', 'webb', 'it'] },
+      { keys: ['täckning', 'område', 'plats', 'distans', 'uppsala', 'stockholm', 'sverige', 'sweden', 'coverage', 'remote', 'on-site', 'location'], boost: ['uppsala', 'stockholm', 'distans', 'remote', 'sverige', 'sweden', 'plats', 'coverage', 'västerås', 'knivsta'] },
+      { keys: ['standard', 'iso', 'nist', 'cis', 'nis2', 'gdpr', 'compliance', 'ramverk'], boost: ['iso', 'nist', 'cis', 'nis2', 'gdpr', 'standard'] },
+      { keys: ['team', 'om oss', 'about', 'abbas', 'mojgan', 'grundare', 'founder'], boost: ['abbas', 'mojgan', 'team', 'about', 'om oss'] },
+      { keys: ['referens', 'reference', 'etna', 'pizza', 'kund', 'review', 'recension', 'portfolio'], boost: ['etna', 'pizza', 'review', 'recension', 'referens', 'reference'] },
+      { keys: ['kontakt', 'contact', 'mail', 'email', 'telefon', 'phone', 'ring', 'adress', 'address', 'info@cyberfortit.se', '+46764113589'], boost: ['info@cyberfortit.se', '+46764113589', 'bäverns', 'uppsala', 'kontakt', 'contact'] }
+    ];
+
+    const expandedTerms = new Set(words);
+    aliases.forEach((group) => {
+      if (group.keys.some((k) => qLower.includes(k))) {
+        group.boost.forEach((b) => expandedTerms.add(b));
+      }
+    });
+
+    const scored = siteIndex
+      .map((item) => {
+        let score = 0;
+
+        if (item.lower.includes(qLower) && qLower.length >= 3) {
+          score += 12;
+        }
+
+        expandedTerms.forEach((term) => {
+          if (item.lower.includes(term)) {
+            score += words.includes(term) ? 4 : 2;
+          }
+        });
+
+        // Slight preference for entries matching current language when page has mixed or translated text
+        if (lang === 'en' && /\b(we|our|services|security|support|remote|contact)\b/i.test(item.text)) {
+          score += 1;
+        } else if (lang === 'sv' && /\b(vi|våra|tjänster|säkerhet|support|distans|kontakt)\b/i.test(item.text)) {
+          score += 1;
+        }
+
+        return { ...item, score };
+      })
+      .filter((x) => x.score > 0)
+      .sort((a, b) => b.score - a.score);
+
+    if (!scored.length) {
+      return uiText[lang].noMatch;
+    }
+
+    const top = scored.slice(0, 3);
+    const merged = [];
+    const usedTexts = new Set();
+
+    top.forEach((entry) => {
+      const shortText = entry.text.length > 360 ? `${entry.text.slice(0, 357)}...` : entry.text;
+      if (!usedTexts.has(shortText)) {
+        usedTexts.add(shortText);
+        merged.push(`[${entry.source}] ${shortText}`);
+      }
+    });
+
+    return merged.join('\n\n');
+  }
+
+  function appendMessage(text, sender) {
+    const msg = document.createElement('div');
+    msg.className = `chat-msg ${sender}`;
+    msg.dir = 'ltr';
+    msg.style.marginBottom = '10px';
+    msg.style.padding = '10px 12px';
+    msg.style.borderRadius = '12px';
+    msg.style.fontSize = '0.9rem';
+    msg.style.lineHeight = '1.5';
+    msg.style.maxWidth = '90%';
+    msg.style.whiteSpace = 'pre-line';
+    msg.style.wordBreak = 'break-word';
+
+    if (sender === 'user') {
+      msg.style.marginLeft = 'auto';
+      msg.style.background = 'rgba(56, 189, 248, 0.22)';
+      msg.style.border = '1px solid rgba(56, 189, 248, 0.45)';
+    } else {
+      msg.style.marginRight = 'auto';
+      msg.style.background = 'rgba(255, 255, 255, 0.07)';
+      msg.style.border = '1px solid rgba(255, 255, 255, 0.14)';
+    }
+
+    msg.textContent = text;
+    chatBody.appendChild(msg);
+    chatBody.scrollTop = chatBody.scrollHeight;
+  }
+
+  function renderQuickReplies(lang) {
+    const oldBar = chatBody.querySelector('.chat-quick-replies');
+    if (oldBar) oldBar.remove();
+
+    const bar = document.createElement('div');
+    bar.className = 'chat-quick-replies';
+    bar.style.display = 'flex';
+    bar.style.flexWrap = 'wrap';
+    bar.style.gap = '6px';
+    bar.style.marginTop = '8px';
+
+    uiText[lang].quickReplies.forEach((label) => {
+      const chip = document.createElement('button');
+      chip.type = 'button';
+      chip.textContent = label;
+      chip.style.padding = '5px 10px';
+      chip.style.borderRadius = '999px';
+      chip.style.border = '1px solid rgba(56, 189, 248, 0.4)';
+      chip.style.background = 'rgba(56, 189, 248, 0.12)';
+      chip.style.color = 'inherit';
+      chip.style.fontSize = '0.8rem';
+      chip.style.cursor = 'pointer';
+      chip.addEventListener('click', () => handleUserMessage(label));
+      bar.appendChild(chip);
+    });
+
+    chatBody.appendChild(bar);
+    chatBody.scrollTop = chatBody.scrollHeight;
+  }
+
+  function handleUserMessage(text) {
+    const clean = text.trim();
+    if (!clean) return;
+
+    // Refresh index in case dynamic content or language switch updated the DOM
+    buildSiteIndex();
+
+    const lang = detectLang();
+    const oldBar = chatBody.querySelector('.chat-quick-replies');
+    if (oldBar) oldBar.remove();
+
+    appendMessage(clean, 'user');
+    chatInput.value = '';
+
+    setTimeout(() => {
+      const reply = searchSite(clean, lang);
+      appendMessage(reply, 'bot');
+      renderQuickReplies(lang);
+    }, 150);
+  }
+
+  chatBtn.addEventListener('click', () => {
+    const isOpen = chatPanel.classList.toggle('open');
+    chatPanel.setAttribute('aria-hidden', String(!isOpen));
+
+    if (isOpen) {
+      buildSiteIndex();
+      const lang = detectLang();
+      if (!initialized) {
+        appendMessage(uiText[lang].welcome, 'bot');
+        renderQuickReplies(lang);
+        initialized = true;
+      } else {
+        renderQuickReplies(lang);
+      }
+      setTimeout(() => chatInput.focus(), 100);
+    }
+  });
+
+  chatSend.addEventListener('click', () => handleUserMessage(chatInput.value));
+
+  chatInput.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      handleUserMessage(chatInput.value);
+    }
+  });
+})();
 </script></body></html>
