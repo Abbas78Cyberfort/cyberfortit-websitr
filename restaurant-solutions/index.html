@@ -70,263 +70,430 @@
 </script>
 <script>
 (function () {
-  const uiText = {
+  'use strict';
+
+  const i18n = {
     sv: {
       title: 'Cyberfort IT Assistent',
-      placeholder: 'Skriv din fråga...',
-      welcome: 'Hej! Jag har läst både den här sidan och huvudsidan och svarar gärna på frågor om restauranglösningar, beställningar, Stripe, tillval och kontakt.',
-      quickReplies: ['Restauranglösningar', 'Etna Pizzeria & Stripe', 'Tillval & flöde', 'Kontakt'],
-      noMatch: 'Jag hittade inget exakt svar på det på sidan. Prova att fråga om restauranglösningar, onlinebeställning, Stripe, tillval eller kontakt.'
+      sub: 'SV / EN · Sida & startsida',
+      placeholder: 'Skriv din fråga på svenska eller engelska...',
+      welcome: 'Hej! Jag har läst den här sidan och huvudsidan. Fråga mig gärna om tjänster, lösningar, områden eller kontakt — på svenska eller engelska.',
+      chips: ['Tjänster & lösningar', 'Uppsala & Stockholm', 'Referenser', 'Kontakt'],
+      noMatch: 'Jag hittade inget exakt svar på det här. Testa att fråga om tjänster, lösningar, Uppsala/Stockholm, referenser eller kontaktuppgifter.'
     },
     en: {
       title: 'Cyberfort IT Assistant',
-      placeholder: 'Type your question...',
-      welcome: 'Hi! I have read both this page and the main site and can answer questions about restaurant solutions, ordering, Stripe, add-ons, and contact details.',
-      quickReplies: ['Restaurant solutions', 'Etna Pizzeria & Stripe', 'Add-ons & flow', 'Contact'],
-      noMatch: 'I couldn’t find an exact match for that on the page. Try asking about restaurant solutions, online ordering, Stripe, add-ons, or contact details.'
+      sub: 'SV / EN · Page & main site',
+      placeholder: 'Ask your question in English or Swedish...',
+      welcome: 'Hi! I have read this page and the main website. Ask me about services, solutions, coverage areas, or contact details — in English or Swedish.',
+      chips: ['Services & solutions', 'Uppsala & Stockholm', 'References', 'Contact'],
+      noMatch: 'I could not find an exact match for that. Try asking about services, solutions, Uppsala/Stockholm, references, or contact details.'
     }
   };
 
-  let combinedIndex = null;
-  let loadingPromise = null;
+  let indexedItems = null;
+  let indexingTask = null;
 
-  function detectLang() {
-    const htmlLang = (document.documentElement.getAttribute('lang') || '').toLowerCase();
-    return htmlLang.startsWith('en') ? 'en' : 'sv';
+  function getSiteLang() {
+    const attr = (document.documentElement.getAttribute('lang') || '').toLowerCase();
+    return attr.startsWith('en') ? 'en' : 'sv';
   }
 
-  function cleanText(str) {
-    return (str || '')
-      .replace(/<[^>]*>/g, ' ')
-      .replace(/\s+/g, ' ')
-      .trim();
+  function detectQueryLang(query, fallbackLang) {
+    const q = (query || '').toLowerCase();
+    const svHits = (q.match(/\b(och|eller|vad|hur|var|vilka|tjänster|webbplats|företag|restaurang|beställ|kontakt|pris|erbjuder|område)\b/g) || []).length;
+    const enHits = (q.match(/\b(and|or|what|how|where|which|services|website|business|restaurant|order|contact|price|offer|area)\b/g) || []).length;
+    if (enHits > svHits) return 'en';
+    if (svHits > enHits) return 'sv';
+    return fallbackLang;
   }
 
-  function extractFromDoc(doc, pageTag, entries, seen) {
-    const lang = detectLang();
-    const els = doc.querySelectorAll('section, article, .callout, li, p, h1, h2, h3, footer');
-    els.forEach((el) => {
-      if (el.closest && el.closest('#chat-panel, #chat-btn')) return;
-      const secTitle = cleanText(
-        el.closest('section, article')?.querySelector('h1, h2, h3')?.getAttribute('data-' + lang) ||
-        el.closest('section, article')?.querySelector('h1, h2, h3')?.innerHTML ||
-        pageTag
-      );
-      const rawLocalized = el.getAttribute('data-' + lang) || el.innerHTML || el.textContent;
-      const localizedText = cleanText(rawLocalized);
-      if (localizedText.length >= 18 && localizedText.length <= 900) {
-        const key = `${pageTag}::${secTitle}::${localizedText.toLowerCase()}`;
-        if (!seen.has(key)) {
-          seen.add(key);
-          entries.push({
-            source: `${pageTag} · ${secTitle}`,
-            text: localizedText,
-            lower: localizedText.toLowerCase()
-          });
-        }
+  function stripHtml(htmlOrText) {
+    const tmp = document.createElement('div');
+    tmp.innerHTML = String(htmlOrText || '');
+    return (tmp.textContent || tmp.innerText || '').replace(/\s+/g, ' ').trim();
+  }
+
+  // Remove any legacy chat widgets injected by external scripts before building ours
+  function removeOldChatWidgets(keepBtnId, keepPanelId) {
+    document.querySelectorAll('[id*="chat"], [class*="chat-widget"], [class*="chatbot"]').forEach((el) => {
+      if (el.id === keepBtnId || el.id === keepPanelId) return;
+      if (el.closest('#' + keepPanelId)) return;
+      // Only remove floating/fixed chat containers or buttons, not normal page text
+      const pos = window.getComputedStyle(el).position;
+      if (pos === 'fixed' || pos === 'sticky' || el.tagName === 'BUTTON') {
+        el.remove();
       }
     });
   }
 
-  async function getIndex() {
-    if (combinedIndex) return combinedIndex;
-    if (loadingPromise) return loadingPromise;
+  function collectFromDocument(doc, pageName, out, seen) {
+    const targets = doc.querySelectorAll('section, article, .callout, .cta-band, li, p, h1, h2, h3');
+    targets.forEach((el) => {
+      if (el.closest && (el.closest('#cf-chat-panel') || el.closest('#cf-chat-btn'))) return;
 
-    loadingPromise = (async () => {
-      const entries = [];
+      const parentSec = el.closest('section, article');
+      const headingEl = parentSec ? parentSec.querySelector('h1, h2, h3') : null;
+
+      const svHeading = headingEl ? stripHtml(headingEl.getAttribute('data-sv') || headingEl.innerHTML) : pageName;
+      const enHeading = headingEl ? stripHtml(headingEl.getAttribute('data-en') || headingEl.innerHTML) : pageName;
+
+      const svText = stripHtml(el.getAttribute('data-sv') || el.innerHTML);
+      const enText = stripHtml(el.getAttribute('data-en') || el.innerHTML);
+
+      const pushIfValid = (langCode, secTitle, textVal) => {
+        if (!textVal || textVal.length < 18 || textVal.length > 900) return;
+        const key = `${langCode}::${pageName}::${secTitle}::${textVal.toLowerCase()}`;
+        if (seen.has(key)) return;
+        seen.add(key);
+        out.push({
+          lang: langCode,
+          source: `${pageName} · ${secTitle}`,
+          text: textVal,
+          lower: textVal.toLowerCase()
+        });
+      };
+
+      if (el.hasAttribute('data-sv') || el.hasAttribute('data-en')) {
+        pushIfValid('sv', svHeading || pageName, svText);
+        pushIfValid('en', enHeading || pageName, enText);
+      } else {
+        const inferredLang = /\b(the|and|for|with|your|we|our|website|restaurant|security)\b/i.test(svText) &&
+          !/\b(och|för|med|din|ditt|vi|vår|vårt|webbplats|restaurang)\b/i.test(svText) ? 'en' : 'sv';
+        pushIfValid(inferredLang, inferredLang === 'en' ? enHeading : svHeading, svText);
+      }
+    });
+  }
+
+  async function loadAllSiteContent() {
+    if (indexedItems) return indexedItems;
+    if (indexingTask) return indexingTask;
+
+    indexingTask = (async () => {
+      const items = [];
       const seen = new Set();
-      extractFromDoc(document, cleanText(document.title) || 'Restaurant Solutions', entries, seen);
+      const currentTitle = stripHtml(document.title) || 'Cyberfort IT';
+      collectFromDocument(document, currentTitle, items, seen);
 
-      for (const url of ['/index.html', '../index.html', './index.html']) {
+      for (const candidate of ['/index.html', '../index.html', './index.html']) {
         try {
-          const res = await fetch(url, { cache: 'no-store' });
-          if (res.ok) {
-            const html = await res.text();
-            const mainDoc = new DOMParser().parseFromString(html, 'text/html');
-            extractFromDoc(mainDoc, 'Cyberfort IT', entries, seen);
+          const resp = await fetch(candidate, { cache: 'no-store' });
+          if (resp.ok) {
+            const rawHtml = await resp.text();
+            const parsed = new DOMParser().parseFromString(rawHtml, 'text/html');
+            collectFromDocument(parsed, 'Cyberfort IT', items, seen);
             break;
           }
         } catch (_) {}
       }
 
-      combinedIndex = entries;
-      loadingPromise = null;
-      return combinedIndex;
+      indexedItems = items;
+      indexingTask = null;
+      return indexedItems;
     })();
 
-    return loadingPromise;
+    return indexingTask;
   }
 
-  function searchEntries(query, lang, entries) {
-    const q = query.toLowerCase().trim();
-    const words = q.replace(/[^\p{L}\p{N}\s@.+_-]+/gu, ' ').split(/\s+/).filter((w) => w.length >= 2);
+  function answerQuery(rawQuery, replyLang, items) {
+    const q = (rawQuery || '').toLowerCase().trim();
+    const tokens = q.replace(/[^\p{L}\p{N}\s@.+_-]+/gu, ' ').split(/\s+/).filter((w) => w.length >= 2);
 
-    const aliases = [
-      { keys: ['restaurang', 'restaurant', 'meny', 'menu', 'beställ', 'order', 'pizzeria', 'demo'], boost: ['restaurang', 'restaurant', 'meny', 'menu', 'beställ', 'order', 'demo'] },
-      { keys: ['etna', 'stripe', 'telegram', 'betalning', 'payment', 'avhämtning', 'collection'], boost: ['etna', 'stripe', 'telegram', 'betalning', 'payment', 'avhämtning'] },
-      { keys: ['tillval', 'add-on', 'addon', 'qr', 'lojalitet', 'loyalty', 'kök', 'kitchen', 'flöde', 'flow'], boost: ['tillval', 'add-on', 'qr', 'lojalitet', 'köksskärm', 'flöde', 'flow'] },
-      { keys: ['kontakt', 'contact', 'mail', 'email', 'info@cyberfortit.se', 'uppsala', 'stockholm'], boost: ['info@cyberfortit.se', 'uppsala', 'stockholm', 'kontakt', 'contact'] }
+    const groups = [
+      {
+        triggers: ['tjänst', 'service', 'lösning', 'solution', 'webb', 'web', 'hemsida', 'website', 'bygg', 'build', 'erbjud', 'offer'],
+        expand: ['tjänst', 'service', 'lösning', 'solution', 'webbplats', 'website', 'responsiv', 'responsive', 'design']
+      },
+      {
+        triggers: ['restaurang', 'restaurant', 'meny', 'menu', 'beställ', 'order', 'etna', 'pizza', 'stripe', 'telegram', 'betal', 'payment'],
+        expand: ['restaurang', 'restaurant', 'meny', 'menu', 'beställ', 'order', 'etna', 'stripe', 'telegram', 'betalning', 'payment']
+      },
+      {
+        triggers: ['uppsala', 'stockholm', 'sverige', 'sweden', 'område', 'area', 'plats', 'distans', 'remote', 'lokal', 'local'],
+        expand: ['uppsala', 'stockholm', 'sverige', 'sweden', 'distans', 'remote', 'plats']
+      },
+      {
+        triggers: ['referens', 'reference', 'kund', 'client', 'recension', 'review', 'exempel', 'example'],
+        expand: ['referens', 'reference', 'etna', 'recension', 'review', 'exempel', 'example']
+      },
+      {
+        triggers: ['kontakt', 'contact', 'mail', 'email', 'info@cyberfortit.se', 'offert', 'quote', 'demo', 'boka', 'book'],
+        expand: ['info@cyberfortit.se', 'kontakt', 'contact', 'offert', 'quote', 'demo']
+      }
     ];
 
-    const terms = new Set(words);
-    aliases.forEach((group) => {
-      if (group.keys.some((k) => q.includes(k))) {
-        group.boost.forEach((b) => terms.add(b));
+    const expanded = new Set(tokens);
+    groups.forEach((g) => {
+      if (g.triggers.some((t) => q.includes(t))) {
+        g.expand.forEach((e) => expanded.add(e));
       }
     });
 
-    const matches = entries
-      .map((item) => {
+    const langFiltered = items.filter((it) => it.lang === replyLang);
+    const pool = langFiltered.length ? langFiltered : items;
+
+    const scored = pool
+      .map((it) => {
         let score = 0;
-        if (item.lower.includes(q) && q.length >= 3) score += 12;
-        terms.forEach((t) => {
-          if (item.lower.includes(t)) score += words.includes(t) ? 4 : 2;
+        if (it.lower.includes(q) && q.length >= 3) score += 12;
+        expanded.forEach((term) => {
+          if (it.lower.includes(term)) {
+            score += tokens.includes(term) ? 4 : 2;
+          }
         });
-        return { ...item, score };
+        return { ...it, score };
       })
       .filter((x) => x.score > 0)
       .sort((a, b) => b.score - a.score);
 
-    if (!matches.length) return uiText[lang].noMatch;
+    if (!scored.length) {
+      return i18n[replyLang].noMatch;
+    }
 
-    const out = [];
-    const seenOut = new Set();
-    matches.slice(0, 3).forEach((m) => {
-      const snippet = m.text.length > 340 ? `${m.text.slice(0, 337)}...` : m.text;
-      if (!seenOut.has(snippet)) {
-        seenOut.add(snippet);
-        out.push(`[${m.source}] ${snippet}`);
+    const lines = [];
+    const seenSnippets = new Set();
+    scored.slice(0, 3).forEach((hit) => {
+      const cleanSnippet = hit.text.length > 330 ? `${hit.text.slice(0, 327)}...` : hit.text;
+      if (!seenSnippets.has(cleanSnippet)) {
+        seenSnippets.add(cleanSnippet);
+        lines.push(`[${hit.source}] ${cleanSnippet}`);
       }
     });
-    return out.join('\n\n');
+
+    return lines.join('\n\n');
   }
 
-  function initWidget() {
-    const lang = detectLang();
-    let chatBtn = document.getElementById('chat-btn');
-    let chatPanel = document.getElementById('chat-panel');
+  function buildChatUi() {
+    const btnId = 'cf-chat-btn';
+    const panelId = 'cf-chat-panel';
+    removeOldChatWidgets(btnId, panelId);
 
-    if (!chatBtn) {
-      chatBtn = document.createElement('button');
-      chatBtn.id = 'chat-btn';
-      chatBtn.type = 'button';
-      chatBtn.textContent = '💬';
-      Object.assign(chatBtn.style, {
-        position: 'fixed', bottom: '20px', right: '20px', width: '54px', height: '54px',
-        borderRadius: '50%', border: '1px solid rgba(56,189,248,0.5)', background: '#0f172a',
-        color: '#fff', fontSize: '1.3rem', cursor: 'pointer', zIndex: '9999'
-      });
-      document.body.appendChild(chatBtn);
+    const existingBtn = document.getElementById('chat-btn');
+    if (existingBtn && existingBtn.id !== btnId) {
+      existingBtn.remove();
+    }
+    const existingPanel = document.getElementById('chat-panel');
+    if (existingPanel && existingPanel.id !== panelId) {
+      existingPanel.remove();
     }
 
-    if (!chatPanel) {
-      chatPanel = document.createElement('div');
-      chatPanel.id = 'chat-panel';
-      chatPanel.setAttribute('aria-hidden', 'true');
-      Object.assign(chatPanel.style, {
-        position: 'fixed', bottom: '84px', right: '20px', width: 'min(360px, calc(100vw - 32px))',
-        maxHeight: '450px', display: 'none', flexDirection: 'column', borderRadius: '14px',
-        overflow: 'hidden', border: '1px solid rgba(255,255,255,0.16)', background: '#07101f',
-        color: '#f8fafc', zIndex: '9999', boxShadow: '0 16px 40px rgba(0,0,0,0.45)'
-      });
-      chatPanel.innerHTML = `
-        <div id="chat-header" style="padding:12px 14px;font-weight:600;border-bottom:1px solid rgba(255,255,255,0.12);">${uiText[lang].title}</div>
-        <div id="chat-body" style="padding:12px;overflow-y:auto;flex:1;max-height:320px;"></div>
-        <div style="display:flex;gap:8px;padding:10px;border-top:1px solid rgba(255,255,255,0.12);">
-          <input id="chat-input" type="text" placeholder="${uiText[lang].placeholder}" style="flex:1;padding:8px 10px;border-radius:8px;border:1px solid rgba(255,255,255,0.18);background:rgba(255,255,255,0.06);color:#fff;outline:none;" />
-          <button id="chat-send" type="button" style="padding:8px 14px;border-radius:8px;border:none;background:#0284c7;color:#fff;font-weight:600;cursor:pointer;">➤</button>
+    const lang = getSiteLang();
+
+    const btn = document.createElement('button');
+    btn.id = btnId;
+    btn.type = 'button';
+    btn.setAttribute('aria-label', i18n[lang].title);
+    btn.innerHTML = `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>`;
+    Object.assign(btn.style, {
+      position: 'fixed',
+      right: '20px',
+      bottom: '20px',
+      width: '54px',
+      height: '54px',
+      borderRadius: '999px',
+      border: '1px solid rgba(56, 189, 248, 0.55)',
+      background: 'linear-gradient(180deg, #0b192c 0%, #050b16 100%)',
+      color: '#38bdf8',
+      display: 'flex',
+      alignItems: 'center',
+      justifyContent: 'center',
+      cursor: 'pointer',
+      zIndex: '9999',
+      boxShadow: '0 0 0 4px rgba(56, 189, 248, 0.14), 0 12px 28px rgba(0, 0, 0, 0.55)'
+    });
+
+    const panel = document.createElement('div');
+    panel.id = panelId;
+    panel.setAttribute('aria-hidden', 'true');
+    Object.assign(panel.style, {
+      position: 'fixed',
+      right: '20px',
+      bottom: '84px',
+      width: 'min(365px, calc(100vw - 32px))',
+      maxHeight: '460px',
+      display: 'none',
+      flexDirection: 'column',
+      borderRadius: '14px',
+      overflow: 'hidden',
+      border: '1px solid rgba(56, 189, 248, 0.35)',
+      background: '#060d1a',
+      color: '#e2e8f0',
+      zIndex: '9999',
+      boxShadow: '0 18px 44px rgba(0, 0, 0, 0.65)'
+    });
+
+    panel.innerHTML = `
+      <div style="display:flex;align-items:center;justify-content:space-between;padding:12px 14px;border-bottom:1px solid rgba(56,189,248,0.2);background:rgba(15,23,42,0.85);">
+        <div>
+          <div id="cf-chat-title" style="font-weight:700;font-size:0.95rem;color:#f8fafc;">${i18n[lang].title}</div>
+          <div id="cf-chat-sub" style="font-size:0.75rem;color:#94a3b8;margin-top:2px;">${i18n[lang].sub}</div>
         </div>
-      `;
-      document.body.appendChild(chatPanel);
-    }
+        <button id="cf-chat-close" type="button" aria-label="Close" style="background:transparent;border:1px solid rgba(148,163,184,0.3);color:#cbd5e1;border-radius:8px;width:28px;height:28px;cursor:pointer;font-size:0.95rem;line-height:1;">✕</button>
+      </div>
+      <div id="cf-chat-body" style="padding:12px;overflow-y:auto;flex:1;max-height:325px;"></div>
+      <div style="display:flex;gap:8px;padding:10px;border-top:1px solid rgba(56,189,248,0.2);background:rgba(15,23,42,0.85);">
+        <input id="cf-chat-input" type="text" placeholder="${i18n[lang].placeholder}" style="flex:1;padding:9px 11px;border-radius:9px;border:1px solid rgba(56,189,248,0.28);background:#091426;color:#f8fafc;font-size:0.88rem;outline:none;" />
+        <button id="cf-chat-send" type="button" style="padding:9px 14px;border-radius:9px;border:1px solid rgba(56,189,248,0.5);background:#0284c7;color:#ffffff;font-weight:600;cursor:pointer;">➤</button>
+      </div>
+    `;
 
-    const chatBody = document.getElementById('chat-body');
-    const chatInput = document.getElementById('chat-input');
-    const chatSend = document.getElementById('chat-send');
-    const chatHeader = document.getElementById('chat-header');
-    let openedOnce = false;
+    document.body.appendChild(btn);
+    document.body.appendChild(panel);
 
-    function addMsg(text, sender) {
-      const div = document.createElement('div');
-      div.dir = 'ltr';
-      Object.assign(div.style, {
-        marginBottom: '10px', padding: '10px 12px', borderRadius: '10px', fontSize: '0.88rem',
-        lineHeight: '1.5', maxWidth: '90%', whiteSpace: 'pre-line', wordBreak: 'break-word',
-        marginLeft: sender === 'user' ? 'auto' : '0', marginRight: sender === 'bot' ? 'auto' : '0',
-        background: sender === 'user' ? 'rgba(56,189,248,0.22)' : 'rgba(255,255,255,0.07)',
-        border: sender === 'user' ? '1px solid rgba(56,189,248,0.45)' : '1px solid rgba(255,255,255,0.14)'
+    const titleEl = document.getElementById('cf-chat-title');
+    const subEl = document.getElementById('cf-chat-sub');
+    const closeEl = document.getElementById('cf-chat-close');
+    const bodyEl = document.getElementById('cf-chat-body');
+    const inputEl = document.getElementById('cf-chat-input');
+    const sendEl = document.getElementById('cf-chat-send');
+
+    let opened = false;
+    let activeLang = lang;
+
+    function renderBubble(text, sender) {
+      const bubble = document.createElement('div');
+      bubble.dir = 'ltr';
+      Object.assign(bubble.style, {
+        marginBottom: '10px',
+        padding: '10px 12px',
+        borderRadius: '11px',
+        fontSize: '0.87rem',
+        lineHeight: '1.52',
+        maxWidth: '90%',
+        whiteSpace: 'pre-line',
+        wordBreak: 'break-word',
+        marginLeft: sender === 'user' ? 'auto' : '0',
+        marginRight: sender === 'bot' ? 'auto' : '0',
+        background: sender === 'user' ? 'rgba(2, 132, 199, 0.28)' : 'rgba(15, 23, 42, 0.92)',
+        border: sender === 'user' ? '1px solid rgba(56, 189, 248, 0.55)' : '1px solid rgba(56, 189, 248, 0.22)',
+        color: '#f1f5f9'
       });
-      div.textContent = text;
-      chatBody.appendChild(div);
-      chatBody.scrollTop = chatBody.scrollHeight;
+      bubble.textContent = text;
+      bodyEl.appendChild(bubble);
+      bodyEl.scrollTop = bodyEl.scrollHeight;
     }
 
-    function showChips(l) {
-      const prev = chatBody.querySelector('.cf-chips');
-      if (prev) prev.remove();
-      const wrap = document.createElement('div');
-      wrap.className = 'cf-chips';
-      Object.assign(wrap.style, { display: 'flex', flexWrap: 'wrap', gap: '6px', marginTop: '8px' });
-      uiText[l].quickReplies.forEach((label) => {
-        const b = document.createElement('button');
-        b.type = 'button';
-        b.textContent = label;
-        Object.assign(b.style, {
-          padding: '5px 10px', borderRadius: '999px', border: '1px solid rgba(56,189,248,0.4)',
-          background: 'rgba(56,189,248,0.12)', color: '#fff', fontSize: '0.78rem', cursor: 'pointer'
+    function renderChips(l) {
+      const old = bodyEl.querySelector('.cf-chat-chips');
+      if (old) old.remove();
+
+      const row = document.createElement('div');
+      row.className = 'cf-chat-chips';
+      Object.assign(row.style, {
+        display: 'flex',
+        flexWrap: 'wrap',
+        gap: '6px',
+        marginTop: '6px'
+      });
+
+      i18n[l].chips.forEach((label) => {
+        const chip = document.createElement('button');
+        chip.type = 'button';
+        chip.textContent = label;
+        Object.assign(chip.style, {
+          padding: '5px 10px',
+          borderRadius: '999px',
+          border: '1px solid rgba(56, 189, 248, 0.42)',
+          background: 'rgba(56, 189, 248, 0.12)',
+          color: '#e0f2fe',
+          fontSize: '0.78rem',
+          cursor: 'pointer'
         });
-        b.addEventListener('click', () => sendQuery(label));
-        wrap.appendChild(b);
+        chip.addEventListener('click', () => submitQuestion(label));
+        row.appendChild(chip);
       });
-      chatBody.appendChild(wrap);
-      chatBody.scrollTop = chatBody.scrollHeight;
+
+      bodyEl.appendChild(row);
+      bodyEl.scrollTop = bodyEl.scrollHeight;
     }
 
-    async function sendQuery(raw) {
-      const q = (raw || '').trim();
+    function syncLanguageUi() {
+      const l = getSiteLang();
+      activeLang = l;
+      if (titleEl) titleEl.textContent = i18n[l].title;
+      if (subEl) subEl.textContent = i18n[l].sub;
+      if (inputEl) inputEl.placeholder = i18n[l].placeholder;
+      btn.setAttribute('aria-label', i18n[l].title);
+      if (opened) {
+        renderChips(l);
+      }
+    }
+
+    async function submitQuestion(rawText) {
+      const q = (rawText || '').trim();
       if (!q) return;
-      const l = detectLang();
-      const prev = chatBody.querySelector('.cf-chips');
-      if (prev) prev.remove();
-      addMsg(q, 'user');
-      chatInput.value = '';
-      const entries = await getIndex();
-      addMsg(searchEntries(q, l, entries), 'bot');
-      showChips(l);
+
+      const baseLang = getSiteLang();
+      const replyLang = detectQueryLang(q, baseLang);
+
+      const old = bodyEl.querySelector('.cf-chat-chips');
+      if (old) old.remove();
+
+      renderBubble(q, 'user');
+      inputEl.value = '';
+
+      const items = await loadAllSiteContent();
+      const reply = answerQuery(q, replyLang, items);
+      renderBubble(reply, 'bot');
+      renderChips(replyLang);
     }
 
-    chatBtn.addEventListener('click', () => {
-      const willOpen = chatPanel.style.display !== 'flex';
-      chatPanel.style.display = willOpen ? 'flex' : 'none';
-      chatPanel.setAttribute('aria-hidden', String(!willOpen));
-      if (willOpen) {
-        const l = detectLang();
-        if (chatHeader) chatHeader.textContent = uiText[l].title;
-        if (chatInput) chatInput.placeholder = uiText[l].placeholder;
-        if (!openedOnce) {
-          addMsg(uiText[l].welcome, 'bot');
-          openedOnce = true;
-        }
-        showChips(l);
-        setTimeout(() => chatInput && chatInput.focus(), 80);
+    function openPanel() {
+      panel.style.display = 'flex';
+      panel.setAttribute('aria-hidden', 'false');
+      syncLanguageUi();
+      if (!opened) {
+        renderBubble(i18n[activeLang].welcome, 'bot');
+        opened = true;
+      }
+      renderChips(activeLang);
+      setTimeout(() => inputEl && inputEl.focus(), 80);
+    }
+
+    function closePanel() {
+      panel.style.display = 'none';
+      panel.setAttribute('aria-hidden', 'true');
+    }
+
+    btn.addEventListener('click', () => {
+      if (panel.style.display === 'flex') {
+        closePanel();
+      } else {
+        openPanel();
       }
     });
 
-    chatSend && chatSend.addEventListener('click', () => sendQuery(chatInput.value));
-    chatInput && chatInput.addEventListener('keydown', (e) => {
+    closeEl && closeEl.addEventListener('click', closePanel);
+    sendEl && sendEl.addEventListener('click', () => submitQuestion(inputEl.value));
+    inputEl && inputEl.addEventListener('keydown', (e) => {
       if (e.key === 'Enter') {
         e.preventDefault();
-        sendQuery(chatInput.value);
+        submitQuestion(inputEl.value);
       }
     });
 
-    getIndex();
+    // Listen to language toggle button and <html lang> changes so SV <-> EN stays in sync
+    const langBtn = document.getElementById('langBtn');
+    if (langBtn) {
+      langBtn.addEventListener('click', () => {
+        setTimeout(syncLanguageUi, 40);
+      });
+    }
+
+    try {
+      new MutationObserver(() => syncLanguageUi())
+        .observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
+    } catch (_) {}
+
+    // Sweep once more shortly after load to catch any late widget from business-pages.js
+    setTimeout(() => removeOldChatWidgets(btnId, panelId), 250);
+    loadAllSiteContent();
   }
 
   if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', initWidget);
+    document.addEventListener('DOMContentLoaded', buildChatUi);
   } else {
-    initWidget();
+    buildChatUi();
   }
 })();
 </script><form name="email-modal-form" method="POST" data-netlify="true" data-netlify-honeypot="bot-field" hidden><input type="hidden" name="form-name" value="email-modal-form"><input type="hidden" name="recipient"><input name="bot-field"><input name="name"><input name="email"><textarea name="message"></textarea></form></body></html>
