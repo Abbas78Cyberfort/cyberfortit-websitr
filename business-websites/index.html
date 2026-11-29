@@ -43,7 +43,7 @@
   gap:10px;
   white-space:nowrap;
   font-size:.76rem;
-  font-weight:600;
+  font-weight:400;
   letter-spacing:.08em;
   color:#bae6fd;
 }
@@ -55,10 +55,15 @@
   0%{transform:translateX(0)}
   100%{transform:translateX(-50%)}
 }
-@media (prefers-reduced-motion:reduce){
-  .cf-marquee-track{animation:none;flex-wrap:wrap;width:100%;justify-content:center;gap:12px;padding-right:0}
-  .cf-marquee-item[aria-hidden="true"]{display:none} /* hide the duplicated copy when not scrolling */
+@media (max-width:640px){
+  .cf-marquee-wrap{padding:7px 0}
+  .cf-marquee-item{font-size:.7rem}
 }
+@media (prefers-reduced-motion:reduce){
+  /* keep it moving, just slower and gentler, instead of wrapping all words at the top */
+  .cf-marquee-track{animation-duration:80s}
+}
+.cf-marquee-wrap:active .cf-marquee-track{animation-play-state:paused}
 </style>
 <script>
 (function () {
