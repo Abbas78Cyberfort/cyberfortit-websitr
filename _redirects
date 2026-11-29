@@ -1,3 +1,0 @@
-# Salon page: make /salon-solutions and /salon-solutions/ always serve the page
-/salon-solutions   /salon-solutions/index.html   200!
-/salon-solutions/  /salon-solutions/index.html   200!
