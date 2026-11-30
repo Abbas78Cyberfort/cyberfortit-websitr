@@ -299,7 +299,7 @@
     if (otherPagesLoaded || typeof fetch !== 'function' || typeof DOMParser === 'undefined') return Promise.resolve();
     otherPagesLoaded = true;
     var here = (root.location && root.location.pathname) || '/';
-    var pages = ['/business-websites/', '/restaurant-solutions/', '/'];
+    var pages = ['/business-websites/', '/restaurant-solutions/', '/salon-solutions/', '/'];
     return Promise.all(pages.map(function (pg) {
       if (here.replace(/index\.html$/, '') === pg) return null;
       return fetch(pg, { credentials: 'same-origin' }).then(function (r) { return r.ok ? r.text() : ''; }).then(function (html) {
