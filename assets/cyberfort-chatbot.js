@@ -197,7 +197,24 @@
         return p(L(l, '<b>Cyberfort-metoden:</b>', '<b>The Cyberfort approach:</b>')) + ul(DATA.why[l].map(function (w) { return '<b>' + esc(w[0]) + '</b> – ' + esc(w[1]); })) +
           p(L(l, 'Det som skiljer oss åt:', 'What makes us different:')) + ul(DATA.strengths[l].map(esc));
       } },
-    { id: 'websites', w: 6, kw: ['webbplats', 'webbplatser', 'hemsida', 'hemsidor', 'webbsida', 'webbsidor', 'website', 'websites', 'web site', 'webbdesign', 'web design', 'webbutveckling', 'web development', 'foretagswebb', 'business website', 'business websites', 'skapa hemsida', 'build website', 'bygga hemsida', 'make a website', 'responsiv', 'responsive', 'mobilanpassad', 'mobile-friendly', 'wordpress', 'landing page', 'webshop', 'e-handel', 'ecommerce', 'webbhotell', 'hosting', 'domän', 'doman', 'domain', 'webbyra', 'web agency', 'lansering', 'launch', 'salong', 'salonger', 'salon', 'salons', 'skonhetssalong', 'beauty', 'frisor', 'hairdresser', 'bokning', 'booking', 'onlinebokning', 'online booking', 'presentkort', 'gift card', 'gift cards', 'serviceforetag', 'service company', 'service companies', 'offertforfragan', 'quote request', 'kontaktformular'],
+    { id: 'hours', w: 10, kw: ['vad har ni for oppettider', 'vilka ar era oppettider', 'era oppettider', 'ert oppettider', 'er oppettid', 'ni har oppet', 'nar har ni oppet', 'nar ar ni oppna', 'nar oppnar ni', 'nar stanger ni', 'what are your opening hours', 'your opening hours', 'your hours', 'when are you open', 'what time do you open', 'what time do you close', 'opening hours of the salon', 'opening hours of cyberfort', 'business hours', 'opening times'],
+      ans: function (l) { return fallback(l); } },
+    { id: 'salon', w: 7, kw: ['salong', 'salonger', 'salongen', 'salon', 'salons', 'skonhetssalong', 'skonhetssalonger', 'skonhet', 'beauty', 'beauty salon', 'beauty studio', 'beauty studios', 'frisor', 'frisorer', 'frisorsalong', 'hairdresser', 'hairdressers', 'hair salon', 'barberare', 'barber', 'nagelstudio', 'nail studio', 'nails', 'hudvard', 'skincare', 'fransar', 'bryn', 'lashes', 'brows', 'massage', 'studio', 'studios', 'behandling', 'behandlingar', 'treatment', 'treatments', 'prislista', 'price list', 'digital prislista', 'galleri', 'gallery', 'portfolio', 'bokning', 'bokningar', 'bokningssystem', 'booking', 'bookings', 'booking system', 'onlinebokning', 'online booking', 'boka tid', 'book an appointment', 'appointment', 'appointments', 'tidsbokning', 'presentkort', 'gift card', 'gift cards', 'giftcard', 'kundregister', 'customer database', 'kampanjer', 'erbjudanden', 'offers', 'salongslosningar', 'salon solutions', 'salon website', 'salongswebbplats'],
+      ans: function (l) {
+        return p(L(l, '<b>Digitala lösningar för skönhetssalonger</b> – vi skapar moderna webbplatser för frisörer, skönhetssalonger och studios. Visa behandlingar och priser, presentera dina arbeten och gör det enkelt för kunder att hitta rätt information och boka en tid.', '<b>Digital solutions for beauty salons</b> – we create modern websites for hairdressers, beauty salons and studios. Present treatments and prices, showcase your work and make it easy for clients to find the right information and book an appointment.')) +
+          ul([
+            L(l, '<b>Onlinebokning:</b> låt kunder se lediga tider och skicka bokningsförfrågningar direkt från webbplatsen. Bokningssystem kan integreras eller länkas efter val av leverantör.', '<b>Online booking:</b> let clients view available times and submit booking requests from your website. A booking system can be integrated or linked depending on the provider you choose.'),
+            L(l, '<b>Behandlingar & priser:</b> presentera behandlingar, beskrivningar, priser och ungefärlig tidsåtgång på ett lättöverskådligt sätt.', '<b>Treatments & pricing:</b> present treatments, descriptions, prices and estimated appointment durations in a clear, easy-to-browse format.'),
+            L(l, '<b>Galleri & presentkort:</b> visa upp dina arbeten i ett bildgalleri och informera om presentkort och aktuella erbjudanden.', '<b>Gallery & gift cards:</b> showcase your work in a visual gallery and provide information about gift cards and current offers.'),
+            L(l, '<b>Anpassat efter salongen:</b> färger, bildspråk, innehåll och struktur följer din identitet. Fungerar på mobil, surfplatta och dator, och gör det enkelt att hitta öppettider, adress och kontaktuppgifter.', '<b>Built around your salon:</b> colours, imagery, content and structure follow your identity. Works on phones, tablets and desktops, and makes opening hours, location and contact details easy to find.'),
+            L(l, '<b>För olika inriktningar:</b> frisör, barberare, nagelstudio, hudvård, fransar och bryn, massage eller en bredare skönhetsstudio.', '<b>For different specialities:</b> hairdresser, barber, nail studio, skincare, lashes and brows, massage or a broader beauty studio.')
+          ]) +
+          p(L(l, '<b>Möjliga tillval</b> (planeras och offereras separat): integrerat bokningssystem (koppla ett externt system eller länka till det salongen redan använder), presentkort online (onlinebetalning kan offereras som separat funktion) samt kampanjer & nyheter.', '<b>Possible add-ons</b> (planned and quoted separately): an integrated booking system (connect an external system or link to the one your salon already uses), online gift cards (online payment can be quoted as a separate feature) and offers & news.')) +
+          p(L(l, 'Bokningssystem, kundregister, presentkortsbetalning och andra externa integrationer beror på vald leverantör och avtalas separat – de ingår inte automatiskt i en grundläggande webbplats. Du får ett tydligt upplägg, inklusive eventuella löpande kostnader från externa leverantörer, innan arbetet börjar.', 'Booking systems, customer databases, gift-card payments and other external integrations depend on the selected provider and are agreed separately – they are not automatically included in a standard website. You receive a clear proposal, including any ongoing third-party costs, before work begins.')) +
+          p(L(l, '<b>Så går det till:</b> 1) vi går igenom salongen, 2) vi skapar webbplatsen och justerar efter din feedback, 3) vi testar på olika skärmar och publicerar när du har godkänt.', '<b>How it works:</b> 1) we learn about your salon, 2) we build the website and refine it from your feedback, 3) we test on different screens and launch once you approve.')) +
+          p(a('/salon-solutions/', L(l, 'Salongslösningar', 'Salon solutions')) + ' · ' + a('mailto:' + CO.email + '?subject=Salon%20Solutions%20Enquiry', L(l, 'Diskutera din salong', 'Discuss your salon')));
+      } },
+    { id: 'websites', w: 6, kw: ['webbplats', 'webbplatser', 'hemsida', 'hemsidor', 'webbsida', 'webbsidor', 'website', 'websites', 'web site', 'webbdesign', 'web design', 'webbutveckling', 'web development', 'foretagswebb', 'business website', 'business websites', 'skapa hemsida', 'build website', 'bygga hemsida', 'make a website', 'responsiv', 'responsive', 'mobilanpassad', 'mobile-friendly', 'wordpress', 'landing page', 'webshop', 'e-handel', 'ecommerce', 'webbhotell', 'hosting', 'domän', 'doman', 'domain', 'webbyra', 'web agency', 'lansering', 'launch', 'serviceforetag', 'service company', 'service companies', 'offertforfragan', 'quote request', 'kontaktformular'],
       ans: function (l) {
         return p(L(l, '<b>Webbplatser för företag</b> – vi skapar moderna, mobilanpassade webbplatser som hjälper kunder att hitta dig, förstå dina tjänster och ta nästa steg. Svenska är grundspråket; du väljer sedan ett andra språk (t.ex. engelska).', '<b>Business websites</b> – we build modern, mobile-friendly websites that help customers find you, understand your services and take the next step. Swedish is the base language; you then choose a second language (e.g. English).')) +
           ul([
@@ -227,7 +244,7 @@
           p(L(l, 'Levererades 2026-11-23 – på bara två dagar. Medägaren säger att resultatet är tydligt, enkelt för kunderna och stärker den dagliga digitala närvaron.', 'Delivered 2026-11-23 – in just two days. The co-owner says the result is clear, easy for customers and strengthens their daily digital presence.')) +
           p(a(CO.etna, L(l, 'Besök etnapizza.se', 'Visit etnapizza.se'), 1) + ' · ' + a('/#references', L(l, 'Se referensen på startsidan', 'See the reference on the main page')));
       } },
-    { id: 'price', w: 7, kw: ['pris', 'priser', 'price', 'prices', 'pricing', 'kostnad', 'kostnader', 'kostar', 'cost', 'costs', 'how much', 'hur mycket', 'offert', 'quote', 'quotation', 'budget', 'timpris', 'hourly', 'rate', 'taxa', 'prislista', 'price list', 'avgifter', 'fixed price', 'fastpris', 'rabatt', 'discount', 'gratis', 'free', 'kostnadsfri', 'prisuppgift'],
+    { id: 'price', w: 10, kw: ['pris', 'priser', 'price', 'prices', 'pricing', 'kostnad', 'kostnader', 'kostar', 'cost', 'costs', 'how much', 'hur mycket', 'offert', 'quote', 'quotation', 'budget', 'timpris', 'hourly', 'rate', 'taxa', 'prislista', 'price list', 'avgifter', 'fixed price', 'fastpris', 'rabatt', 'discount', 'gratis', 'free', 'kostnadsfri', 'prisuppgift'],
       ans: function (l) {
         return p(L(l, 'Några priser publiceras inte på webbplatsen – lösningen anpassas efter dina mål, din budget och dina behov. Du kan begära en offert eller en kostnadsfri dialog:', 'Prices are not published on the website – each solution is tailored to your goals, budget and needs. You can request a quote or a free discussion:')) +
           ul([L(l, 'Telefon: ', 'Phone: ') + phoneA(), L(l, 'E-post: ', 'Email: ') + mailA(), L(l, 'Formulär: ', 'Form: ') + a('/#contact', L(l, 'startsidan → Kontakt', 'main page → Contact'))]) +
@@ -275,6 +292,8 @@
   }
   (DATA.sub.biz || []).forEach(function (x) { addChunk(x[0], x[1], '/business-websites/'); });
   (DATA.sub.rest || []).forEach(function (x) { addChunk(x[0], x[1], '/restaurant-solutions/'); });
+  var SALON_PAIRS = [["DIGITALA LÖSNINGAR FÖR SKÖNHETSSALONGER","DIGITAL SOLUTIONS FOR BEAUTY SALONS"],["Fler bokningar. En starkare salongsnärvaro.","More bookings. A stronger salon presence."],["Vi skapar moderna webbplatser för frisörer, skönhetssalonger och studios. Visa behandlingar och priser, presentera dina arbeten och gör det enkelt för kunder att hitta rätt information och boka en tid.","We create modern websites for hairdressers, beauty salons and studios. Present treatments and prices, showcase your work, and make it easy for clients to find the right information and book an appointment."],["DISKUTERA DIN SALONG ↗","DISCUSS YOUR SALON ↗"],["SE MÖJLIGHETERNA","EXPLORE THE FEATURES"],["ONLINEBOKNING • DIGITAL PRISLISTA • GALLERI • MOBILANPASSAD DESIGN","ONLINE BOOKING • DIGITAL PRICE LIST • GALLERY • MOBILE-FRIENDLY DESIGN"],["DIN SALONG","YOUR SALON"],["BEHANDLINGAR BOKA KONTAKT","TREATMENTS BOOK CONTACT"],["VÄLKOMMEN TILL OSS","WELCOME TO OUR SALON"],["Skönhet börjar med en bokning.","Your next visit starts with a booking."],["Se våra behandlingar och hitta en tid som passar dig.","Explore our treatments and find a time that works for you."],["BEHANDLINGAR","TREATMENTS"],["BOKA ONLINE ↗","BOOK ONLINE ↗"],["EN WEBBPLATS SOM ARBETAR FÖR DIG","A WEBSITE THAT WORKS FOR YOU"],["Allt kunderna behöver – tydligt samlat","Everything clients need – clearly presented"],["En genomtänkt salongswebbplats gör det enklare att upptäcka dina tjänster, förstå dina priser och ta kontakt när det passar kunden.","A well-designed salon website makes it easier to discover your services, understand your prices and get in touch at a time that suits the client."],["BOKNING","BOOKING"],["Onlinebokning","Online Booking"],["Låt kunder se lediga tider och skicka bokningsförfrågningar direkt från webbplatsen. Bokningssystem kan integreras eller länkas efter val av leverantör.","Let clients view available times and submit booking requests from your website. A booking system can be integrated or linked depending on the provider you choose."],["TJÄNSTER","SERVICES"],["Behandlingar & priser","Treatments & Pricing"],["Presentera behandlingar, beskrivningar, priser och ungefärlig tidsåtgång på ett lättöverskådligt sätt.","Present treatments, descriptions, prices and estimated appointment durations in a clear, easy-to-browse format."],["INSPIRATION","INSPIRATION"],["Galleri & presentkort","Gallery & Gift Cards"],["Visa upp dina arbeten i ett bildgalleri och informera om presentkort och aktuella erbjudanden.","Showcase your work in a visual gallery and provide information about gift cards and current offers."],["BYGGD EFTER DIN VERKSAMHET","BUILT AROUND YOUR BUSINESS"],["Din salong ska kännas igen – även online","Your salon should feel recognisable – online too"],["Vi anpassar färger, bildspråk, innehåll och struktur efter salongens identitet. Webbplatsen fungerar på mobil, surfplatta och dator och gör det enkelt att hitta öppettider, adress och kontaktuppgifter.","We adapt colours, imagery, content and structure to your salon’s identity. The website works on phones, tablets and desktops, making opening hours, location and contact details easy to find."],["FÖR OLIKA SALONGER","FOR DIFFERENT SALON TYPES"],["En lösning som passar din inriktning","A solution shaped around your speciality"],["Frisör, barberare, nagelstudio, hudvård, fransar och bryn, massage eller en bredare skönhetsstudio – innehållet byggs kring dina behandlingar och dina kunder.","Hairdresser, barber, nail studio, skincare, lashes and brows, massage or a broader beauty studio – the content is built around your treatments and clients."],["MÖJLIGA TILLVAL","OPTIONAL ADD-ONS"],["Börja med det viktigaste – bygg vidare senare","Start with the essentials – expand later"],["Vi börjar med de funktioner salongen behöver nu. Ytterligare funktioner kan planeras och offereras separat.","We start with the features your salon needs today. Additional functionality can be planned and quoted separately."],["Integrerat bokningssystem","Integrated Booking System"],["Koppla ett externt bokningssystem eller länka till den tjänst salongen redan använder.","Connect an external booking system or link to the service your salon already uses."],["Presentkort online","Online Gift Cards"],["Visa presentkort och information om hur kunder kan köpa eller lösa in dem. Onlinebetalning kan offereras som separat funktion.","Display gift cards and explain how clients can purchase or redeem them. Online payment can be quoted as a separate feature."],["Kampanjer & nyheter","Offers & News"],["Lyft fram säsongserbjudanden, nyheter och särskilda behandlingar på webbplatsen.","Highlight seasonal offers, news and selected treatments on the website."],["Bokningssystem, kundregister, presentkortsbetalning och andra externa integrationer beror på vald leverantör och avtalas separat. De ingår inte automatiskt i en grundläggande webbplats.","Booking systems, customer databases, gift-card payments and other external integrations depend on the selected provider and are agreed separately. They are not automatically included in a standard website."],["SÅ FUNGERAR DET","HOW IT WORKS"],["Från idé till publicerad salongswebbplats","From idea to a live salon website"],["1. Vi går igenom salongen","1. We learn about your salon"],["Vi pratar om behandlingar, målgrupp, stil och vilka funktioner du behöver.","We discuss treatments, audience, style and the features you need."],["2. Vi skapar webbplatsen","2. We build the website"],["Vi tar fram design och innehåll för din granskning och justerar efter din feedback.","We prepare the design and content for your review and refine it based on your feedback."],["3. Test och publicering","3. Testing and launch"],["Vi testar webbplatsen på olika skärmar och publicerar när du har godkänt resultatet.","We test the website on different screens and publish once you approve the result."],["TYDLIGA VILLKOR","CLEAR EXPECTATIONS"],["Du väljer funktioner och omfattning","You choose the features and scope"],["Vi går igenom vad som ingår i webbplatsen, vilka tjänster som eventuellt behöver kopplas in och vilka löpande kostnader som kan tillkomma från externa leverantörer. Du får ett tydligt upplägg innan arbetet börjar.","We clarify what is included in the website, which external services may need to be connected and what ongoing third-party costs may apply. You receive a clear proposal before work begins."],["Vill du ge din salong en starkare digital närvaro?","Ready to give your salon a stronger online presence?"],["Berätta om din salong så går vi igenom en lösning som passar dina kunder och ditt arbetssätt.","Tell us about your salon and we’ll discuss a solution that fits your clients and the way you work."],["KONTAKTA OSS ↗","CONTACT US ↗"],["Cyberfort IT","Cyberfort IT"]];
+  SALON_PAIRS.forEach(function (x) { addChunk(x[0], x[1], '/salon-solutions/'); });
 
   function scanDocument(doc, page) {
     try {
@@ -365,7 +384,7 @@
     var out = '';
     list.forEach(function (c) { out += p(esc(c[l] || c.sv)); });
     var pg = list[0].page;
-    var label = pg === '/business-websites/' ? L(l, 'Webbplatser för företag', 'Business websites') : pg === '/restaurant-solutions/' ? L(l, 'Restauranglösningar', 'Restaurant solutions') : L(l, 'Startsidan', 'Main page');
+    var label = pg === '/business-websites/' ? L(l, 'Webbplatser för företag', 'Business websites') : pg === '/restaurant-solutions/' ? L(l, 'Restauranglösningar', 'Restaurant solutions') : pg === '/salon-solutions/' ? L(l, 'Salongslösningar', 'Salon solutions') : L(l, 'Startsidan', 'Main page');
     return out + p(L(l, 'Läs mer: ', 'Read more: ') + a(pg, label));
   }
   function fallback(l) {
@@ -389,6 +408,13 @@
 
     var best = null, bestS = 0, i, s;
     for (i = 0; i < TOPICS.length; i++) { s = scoreTopic(TOPICS[i], nq, rq); if (s > bestS) { bestS = s; best = { type: 'topic', t: TOPICS[i] }; } }
+    /* Opening hours / price questions always get their own answer, even when they mention a product (salon, restaurant, website...) */
+    ['hours', 'price'].some(function (pid) {
+      for (var k = 0; k < TOPICS.length; k++) {
+        if (TOPICS[k].id === pid) { var ps = scoreTopic(TOPICS[k], nq, rq); if (ps >= 2) { best = { type: 'topic', t: TOPICS[k] }; bestS = Math.max(bestS, ps); return true; } }
+      }
+      return false;
+    });
 
     var bestSv = null, bestSvS = 0, second = 0;
     for (i = 0; i < SERVICES.length; i++) {
@@ -491,6 +517,7 @@
         Q(l, 'IT-support', 'IT support', 'IT-support', 'IT support'),
         Q(l, 'Webbdesign', 'Web design', 'Webbdesign', 'Web design'), LEADCHIP(l)];
       case 'websites': return [Q(l, 'Salonger', 'Salons', 'Vad ingår för salonger?', 'What is included for salons?'), price, time, LEADCHIP(l)];
+      case 'salon': return [Q(l, 'Tillval', 'Add-ons', 'Vilka tillval finns för salonger?', 'Which add-ons are available for salons?'), Q(l, 'Så går det till', 'How it works', 'Hur jobbar ni?', 'How do you work?'), price, LEADCHIP(l, L(l, 'Diskutera din salong', 'Discuss your salon'))];
       case 'restaurant': return [Q(l, 'Etna Pizzeria', 'Etna Pizzeria', 'Visa referensen Etna Pizzeria', 'Show the Etna Pizzeria reference'),
         Q(l, 'Betalning', 'Payment', 'Hur fungerar betalning med Stripe?', 'How does payment with Stripe work?'), price, LEADCHIP(l, L(l, 'Boka demo', 'Book a demo'))];
       case 'etna': return [Q(l, 'Restauranglösningar', 'Restaurant solutions', 'Hur fungerar beställning för restauranger?', 'How does ordering work for restaurants?'), price, LEADCHIP(l, L(l, 'Boka demo', 'Book a demo'))];
@@ -553,18 +580,21 @@
       welcome: {
         home: 'Hej! 👋 Jag är Cyberfort IT:s assistent och har läst hela webbplatsen. Fråga mig om tjänster, områden, referenser eller kontakt – på svenska eller engelska. Vill du ha en offert kan jag skicka din förfrågan direkt till oss.',
         business: 'Hej! 👋 Funderar du på en ny webbplats? Fråga mig om vad vi kan bygga, hur processen ser ut eller hur du kommer igång – eller be om en kostnadsfri dialog.',
-        restaurant: 'Hej! 👋 Vill du ta emot beställningar direkt via din egen webbplats? Fråga mig om digital meny, betalning, ordernotiser eller Etna Pizzeria – eller boka en demo.'
+        restaurant: 'Hej! 👋 Vill du ta emot beställningar direkt via din egen webbplats? Fråga mig om digital meny, betalning, ordernotiser eller Etna Pizzeria – eller boka en demo.',
+        salon: 'Hej! 👋 Funderar du på en webbplats för din salong? Fråga mig om onlinebokning, behandlingar och priser, presentkort eller tillval – eller diskutera din salong med oss.'
       },
       note: 'Chatten är regelbaserad och sparas bara i din webbläsare i 7 dagar. Läs mer under Integritet.',
       teaser: {
         home: 'Behöver du hjälp med IT eller cybersäkerhet? Fråga mig 👋',
         business: 'Vill du ha en ny webbplats? Fråga mig om process och offert 👋',
-        restaurant: 'Vill du ta emot beställningar online? Fråga mig 👋'
+        restaurant: 'Vill du ta emot beställningar online? Fråga mig 👋',
+        salon: 'Vill du ha fler bokningar till din salong? Fråga mig 👋'
       },
       chips: {
         home: [['Våra tjänster', 'Vilka tjänster erbjuder ni?'], ['Webbplatser', 'Vad kan ni bygga för min webbplats?'], ['Restauranger', 'Hur fungerar beställning för restauranger?'], ['Områden', 'Var jobbar ni?'], ['✉ Be om offert', 'LEAD']],
         business: [['Vad kan ni bygga?', 'Vad kan ni bygga för min webbplats?'], ['Salonger', 'Vad ingår för salonger?'], ['Så arbetar vi', 'Hur jobbar ni?'], ['Vad kostar det?', 'Vad kostar det?'], ['✉ Be om offert', 'LEAD']],
-        restaurant: [['Så fungerar det', 'Hur fungerar beställning för restauranger?'], ['Etna Pizzeria', 'Visa referensen Etna Pizzeria'], ['Betalning', 'Hur fungerar betalning med Stripe?'], ['Vad kostar det?', 'Vad kostar det?'], ['✉ Boka demo', 'LEAD']]
+        restaurant: [['Så fungerar det', 'Hur fungerar beställning för restauranger?'], ['Etna Pizzeria', 'Visa referensen Etna Pizzeria'], ['Betalning', 'Hur fungerar betalning med Stripe?'], ['Vad kostar det?', 'Vad kostar det?'], ['✉ Boka demo', 'LEAD']],
+        salon: [['Onlinebokning', 'Hur fungerar onlinebokning för salonger?'], ['Behandlingar & priser', 'Kan jag visa behandlingar och priser?'], ['Presentkort', 'Kan ni göra presentkort för salongen?'], ['Tillval', 'Vilka tillval finns för salonger?'], ['✉ Diskutera din salong', 'LEAD']]
       },
       lead: {
         title: 'Skicka förfrågan till Cyberfort IT',
@@ -574,7 +604,7 @@
         ok: 'Tack! Din förfrågan har skickats till Cyberfort IT. Vi återkommer så snart vi kan.',
         err: 'Det gick inte att skicka just nu. Försök igen, eller kontakta oss direkt: ',
         req: 'Fyll i namn, e-post och meddelande.', badEmail: 'Ange en giltig e-postadress.', needConsent: 'Du behöver godkänna behandlingen för att kunna skicka.',
-        prefillSvc: 'Jag är intresserad av: ', prefillRest: 'Jag vill veta mer om restauranglösningar.', prefillWeb: 'Jag vill veta mer om en ny webbplats.'
+        prefillSvc: 'Jag är intresserad av: ', prefillRest: 'Jag vill veta mer om restauranglösningar.', prefillWeb: 'Jag vill veta mer om en ny webbplats.', prefillSalon: 'Jag vill veta mer om en webbplats för min salong.'
       },
       privTitle: 'Integritet & samtycke',
       priv: [
@@ -592,18 +622,21 @@
       welcome: {
         home: 'Hi! 👋 I am the Cyberfort IT assistant and I have read the whole website. Ask me about services, coverage areas, references or contact details – in English or Swedish. If you would like a quote, I can send your enquiry straight to us.',
         business: 'Hi! 👋 Thinking about a new website? Ask me what we can build, how the process works or how to get started – or ask for a free discussion.',
-        restaurant: 'Hi! 👋 Want to take orders directly through your own website? Ask me about digital menus, payments, order notifications or Etna Pizzeria – or book a demo.'
+        restaurant: 'Hi! 👋 Want to take orders directly through your own website? Ask me about digital menus, payments, order notifications or Etna Pizzeria – or book a demo.',
+        salon: 'Hi! 👋 Thinking about a website for your salon? Ask me about online booking, treatments and prices, gift cards or add-ons – or discuss your salon with us.'
       },
       note: 'This chat is rule-based and is only saved in your browser for 7 days. Read more under Privacy.',
       teaser: {
         home: 'Need help with IT or cybersecurity? Ask me 👋',
         business: 'Want a new website? Ask me about process and quotes 👋',
-        restaurant: 'Want to take orders online? Ask me 👋'
+        restaurant: 'Want to take orders online? Ask me 👋',
+        salon: 'Want more bookings for your salon? Ask me 👋'
       },
       chips: {
         home: [['Our services', 'What services do you offer?'], ['Websites', 'What can you build for my website?'], ['Restaurants', 'How does ordering work for restaurants?'], ['Coverage', 'Where do you work?'], ['✉ Request a quote', 'LEAD']],
         business: [['What can you build?', 'What can you build for my website?'], ['Salons', 'What is included for salons?'], ['How we work', 'How do you work?'], ['What does it cost?', 'What does it cost?'], ['✉ Request a quote', 'LEAD']],
-        restaurant: [['How it works', 'How does ordering work for restaurants?'], ['Etna Pizzeria', 'Show the Etna Pizzeria reference'], ['Payment', 'How does payment with Stripe work?'], ['What does it cost?', 'What does it cost?'], ['✉ Book a demo', 'LEAD']]
+        restaurant: [['How it works', 'How does ordering work for restaurants?'], ['Etna Pizzeria', 'Show the Etna Pizzeria reference'], ['Payment', 'How does payment with Stripe work?'], ['What does it cost?', 'What does it cost?'], ['✉ Book a demo', 'LEAD']],
+        salon: [['Online booking', 'How does online booking work for salons?'], ['Treatments & prices', 'Can I show treatments and prices?'], ['Gift cards', 'Can you do gift cards for the salon?'], ['Add-ons', 'Which add-ons are available for salons?'], ['✉ Discuss your salon', 'LEAD']]
       },
       lead: {
         title: 'Send an enquiry to Cyberfort IT',
@@ -613,7 +646,7 @@
         ok: 'Thank you! Your enquiry has been sent to Cyberfort IT. We will get back to you as soon as we can.',
         err: 'Sorry, it could not be sent right now. Please try again, or contact us directly: ',
         req: 'Please fill in name, email and message.', badEmail: 'Please enter a valid email address.', needConsent: 'You need to agree to the processing to send this.',
-        prefillSvc: 'I am interested in: ', prefillRest: 'I would like to know more about restaurant solutions.', prefillWeb: 'I would like to know more about a new website.'
+        prefillSvc: 'I am interested in: ', prefillRest: 'I would like to know more about restaurant solutions.', prefillWeb: 'I would like to know more about a new website.', prefillSalon: 'I would like to know more about a website for my salon.'
       },
       privTitle: 'Privacy & consent',
       priv: [
@@ -699,7 +732,7 @@
   function siteLang() { return String(document.documentElement.getAttribute('lang') || 'sv').toLowerCase().indexOf('en') === 0 ? 'en' : 'sv'; }
   function pageKind() {
     var k = String((document.body && document.body.getAttribute('data-page')) || '').toLowerCase();
-    return k === 'business' || k === 'restaurant' ? k : 'home';
+    return k === 'business' || k === 'restaurant' || k === 'salon' ? k : 'home';
   }
   function plain(html) { return stripHtml(html); }
 
@@ -880,6 +913,7 @@
     function prefill() {
       var u = T().lead, c = getContext();
       if (c.service) return u.prefillSvc + (uiLang === 'en' ? SERVICES.filter(function (s) { return s.title.sv === c.service; })[0].title.en : c.service) + '.';
+      if (c.topic === 'salon' || PAGE === 'salon') return u.prefillSalon;
       if (c.topic === 'restaurant' || c.topic === 'etna' || PAGE === 'restaurant') return u.prefillRest;
       if (c.topic === 'websites' || PAGE === 'business') return u.prefillWeb;
       return '';
